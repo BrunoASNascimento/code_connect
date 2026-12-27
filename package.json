@@ -15,6 +15,7 @@
     "build:next": "pnpm --filter next-app build",
     "start:next": "pnpm --filter next-app start",
     "lint:next": "pnpm --filter next-app lint",
+    "test:next": "pnpm --filter next-app test",
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "build": "pnpm --recursive --filter \"./apps/*\" build",
     "lint": "pnpm --recursive --filter \"./apps/*\" lint"
