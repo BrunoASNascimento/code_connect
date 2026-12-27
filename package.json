@@ -1,0 +1,22 @@
+{
+  "name": "code-connect",
+  "private": true,
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22 <23",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "dev:react": "pnpm --filter react-app dev",
+    "build:react": "pnpm --filter react-app build",
+    "lint:react": "pnpm --filter react-app lint",
+    "preview:react": "pnpm --filter react-app preview",
+    "dev:next": "pnpm --filter next-app dev",
+    "build:next": "pnpm --filter next-app build",
+    "start:next": "pnpm --filter next-app start",
+    "lint:next": "pnpm --filter next-app lint",
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm --recursive --filter \"./apps/*\" build",
+    "lint": "pnpm --recursive --filter \"./apps/*\" lint"
+  }
+}
