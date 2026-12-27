@@ -83,6 +83,89 @@ code_connect/
   - `noUnusedLocals: true`, `noUnusedParameters: true`, `noFallthroughCasesInSwitch: true`
 - Lint uses `oxlint` with `react`, `typescript`, and `oxc` plugins (`react/rules-of-hooks` is an error; `react/only-export-components` is a warning).
 
+## Frontend Conventions
+
+Applies to both `apps/next-app` and `apps/react-app`:
+
+### Atomic Design
+
+Organize UI components following Atomic Design under `src/components/`:
+
+- **`atoms/`** — Smallest reusable building blocks (buttons, inputs, labels, icons, badges). No business logic or data fetching.
+- **`molecules/`** — Simple combinations of atoms serving a single purpose (form field with label + error, search bar, avatar with name).
+- **`organisms/`** — Complex, self-contained UI sections (header, navigation bar, login form, post card/feed).
+- **`templates/`** — Page-level layout skeletons composing organisms without real data.
+- **Pages / Routes** — Wire real data and state into templates (`src/app/**/page.tsx` in `next-app`, `src/pages/` in `react-app`).
+
+Dependency direction must flow strictly downward: `pages` → `templates` → `organisms` → `molecules` → `atoms`. Lower layers must never import from higher layers.
+
+### Styling (Tailwind CSS)
+
+- Use **Tailwind CSS** utility classes for styling across frontend apps.
+- Reuse design tokens / CSS variables (e.g., `@theme inline` in `apps/next-app/src/app/globals.css`) rather than duplicating hard-coded colors, spacing, or typography.
+- Avoid creating ad-hoc custom CSS files when Tailwind utilities cover the case.
+- Keep conditional class composition clean and readable (avoid deeply nested ternary strings).
+- `apps/next-app` already has Tailwind CSS v4 configured; `apps/react-app` does not yet have Tailwind installed.
+
+### Component Testing
+
+- **Every component must have a test covering its essential use**:
+  - Core rendering with default/required props.
+  - Primary user interactions (clicks, input changes, form submission, keyboard actions).
+  - Key visual/behavioral states (loading, error, disabled, empty) and conditional branches.
+- Test behavior from the user's perspective (roles, labels, visible text) rather than internal implementation details.
+- Colocate tests next to the component (e.g., `Button.test.tsx` alongside `Button.tsx`).
+- No test runner is currently configured in either `package.json`—when introducing the first tests in an app, confirm/configure the test setup and add a `test` script.
+
+## Backend & API Conventions (REST Principles)
+
+Applies to any backend service or API routes (e.g., Next.js Route Handlers under `src/app/api/**/route.ts` or future apps in `apps/`):
+
+- **Resource-oriented URIs**: Use plural nouns and lowercase kebab-case for resources (e.g., `/api/users`, `/api/posts/:id/comments`). Never put verbs in URL paths (`/getUsers`, `/createPost`).
+- **HTTP methods & semantics**:
+  - `GET` — Read resources (safe and idempotent; no side effects).
+  - `POST` — Create a new resource (or trigger a non-idempotent action).
+  - `PUT` — Replace a resource completely (idempotent).
+  - `PATCH` — Partially update a resource.
+  - `DELETE` — Remove a resource (idempotent).
+- **Accurate HTTP status codes**:
+  - `200 OK` (successful read/update), `201 Created` (include `Location` header when applicable), `204 No Content` (successful delete/empty response).
+  - `400 Bad Request` (malformed request), `401 Unauthorized` (unauthenticated), `403 Forbidden` (authenticated but not allowed), `404 Not Found`, `409 Conflict`, `422 Unprocessable Entity` (validation failure).
+  - `500 Internal Server Error` (never leak stack traces or internal secrets).
+- **Statelessness**: Each request must carry all context needed to process it (e.g., auth tokens in headers); do not rely on server-side session state between requests.
+- **Consistent JSON representations**: Set `Content-Type: application/json`, use a consistent schema for responses and error payloads (e.g., `{ error, message, details? }`), and validate all inputs at the boundary.
+- **Collection querying**: Support filtering, sorting, and pagination via query parameters (e.g., `?page=1&limit=20&sort=-createdAt`).
+- **Versioning & caching**: Version public APIs cleanly when breaking changes occur (e.g., `/api/v1/...`), and use standard caching headers (`Cache-Control`, `ETag`) where appropriate.
+
+## Git Conventions (Conventional Commits)
+
+All commits across the monorepo (root, `apps/next-app`, `apps/react-app`, and any future projects) must follow the [Conventional Commits](https://www.conventionalcommits.org/) specification:
+
+```text
+<type>(<optional scope>): <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+- **Types**:
+  - `feat` — New feature
+  - `fix` — Bug fix
+  - `refactor` — Code change that neither fixes a bug nor adds a feature
+  - `test` — Adding or updating tests
+  - `style` — Formatting/styling changes with no logic change
+  - `docs` — Documentation changes
+  - `perf` — Performance improvements
+  - `build` — Build system or dependency changes
+  - `ci` — CI/CD configuration changes
+  - `chore` — Other maintenance tasks
+- **Scopes** (recommended): `next-app`, `react-app`, `api`, `root`, or a specific feature/component name.
+- **Rules**:
+  - Write descriptions in the imperative, present tense, lowercase, and without a trailing period (e.g., `feat(next-app): add post card molecule`).
+  - Mark breaking changes with `!` after the type/scope (e.g., `feat(api)!: rename user endpoint`) and/or a `BREAKING CHANGE:` footer.
+  - Keep commits atomic and focused on a single logical change.
+
 ## Before Finishing Changes
 
 Run the relevant checks for the app(s) you modified:
@@ -91,3 +174,7 @@ Run the relevant checks for the app(s) you modified:
 pnpm lint:next && pnpm build:next
 pnpm lint:react && pnpm build:react
 ```
+
+- Confirm new/updated frontend components follow Atomic Design, use Tailwind CSS, and have tests covering their essential use (run tests once a test script is configured).
+- Confirm any backend/API changes follow the REST principles above.
+- Ensure commits follow Conventional Commits.
